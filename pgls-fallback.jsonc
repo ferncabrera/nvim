@@ -1,0 +1,21 @@
+// postgres-language-server settings for .sql buffers whose project has no postgres-language-server.jsonc of its
+// own (passed with --config-path from lua/plugins/nvim-lspconfig.lua). No database connection, so syntax errors and
+// the linter only: "recommended" plus the four rules that cover what eugene checked on migrations (E3, E5, E6, E7).
+{
+  "$schema": "https://pg-language-server.com/0.28.2/schema.json",
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "requireConcurrentIndexCreation": "warn",
+      "changingColumnType": "warn",
+      "preferJsonb": "warn",
+      "disallowUniqueConstraint": "warn"
+    }
+  },
+  "typecheck": { "enabled": false },
+  "plpgsqlCheck": { "enabled": false },
+  "splinter": { "enabled": false },
+  "pglinter": { "enabled": false },
+  "db": { "disableConnection": true }
+}

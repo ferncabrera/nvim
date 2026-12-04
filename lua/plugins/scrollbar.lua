@@ -1,9 +1,10 @@
--- nvim-scrollbar v2: one floating bar per window. `vscode` everywhere (Git | search, marks, cursor | diagnostic
--- lanes, drawn over the thumb), a gvim-style solid two-column thumb for markdown. Click a mark to jump there, drag the
--- thumb ('mouse' is "a" in LazyVim). Coloured as v1 was: no track, so the window shows through around the thumb, and
--- the thumb takes the cursorline colour (ColorScheme handler in lua/config/autocmds.lua); marks keep the theme's
--- DiagnosticVirtualText*, GitSigns*, Search, Special and Comment (cursor dot) colours. Toggles: <leader>tB
--- scrollbar, <leader>tM overview minimap (hidden until asked for).
+-- nvim-scrollbar v2: one floating bar per window. The vscode preset's three lanes everywhere (Git | search, marks,
+-- cursor | diagnostics, drawn over the thumb), gvim's solid two-column thumb for markdown. Click anywhere on a bar to
+-- jump there, click a mark to go to its line, drag the thumb ('mouse' is "a" in LazyVim). Coloured as v1 was: the
+-- track is see-through, so the window shows through around the thumb, and the thumb takes the cursorline colour;
+-- marks keep the theme's DiagnosticVirtualText*, GitSigns*, Search, Special and Comment (cursor dot) colours. The
+-- groups live in the ColorScheme handler in lua/config/autocmds.lua. Toggles: <leader>tB scrollbar, <leader>tM
+-- overview minimap (hidden until asked for).
 
 -- Floats are never sources (that needs `scrollbar.floats`), so pickers, previews, incline, blink, noice and notify
 -- get no bar. These lists add to the plugin defaults for normal windows: `nofile` covers neo-tree, Trouble, the
@@ -57,45 +58,44 @@ return {
     exclude = { buftypes = keyed(excluded_buftypes), filetypes = keyed(excluded_filetypes) },
     -- cursor, diagnostic, search (native / and ?, no hlslens) and letter marks are on by default
     providers = { gitsigns = true },
-    marks = {
-      Cursor = { highlight = "Comment" }, -- position dot: subtler than Normal fg on a minimal UI
-    },
     scrollbar = {
-      preset = "vscode",
-      -- The preset stacks every lane under the thumb, so the part of the file on screen never shows a mark (the
-      -- cursor dot included) and the bar reads as gvim. Same three lanes with the marks on top, the way VS Code's
-      -- see-through slider shows them, and no "track" layer: as with v1's bar, the cells around the thumb show the
-      -- window below, so the cursorline and full-width backgrounds (render-markdown code blocks) run to the edge. A
-      -- click on such a cell does nothing.
+      -- The vscode preset's layout (Git inner, every other mark in the middle, diagnostics outer; track and thumb
+      -- across all three), except that the marks sit over the thumb rather than under it, so the part of the file on
+      -- screen shows its marks (the cursor dot included). A click on the track jumps to that part of the file.
       layout = {
         columns = {
-          { "thumb", { types = { "GitAdd", "GitChange", "GitDelete" } } },
-          { "thumb", "marks" },
-          { "thumb", { types = { "Error", "Warn", "Info", "Hint" } } },
+          { "track", "thumb", { types = { "GitAdd", "GitChange", "GitDelete" } } },
+          { "track", "thumb", "marks" },
+          { "track", "thumb", { types = { "Error", "Warn", "Info", "Hint" } } },
         },
       },
-      thumb = { blend = 0 }, -- solid (vscode's is see-through); the markdown profile inherits it and shares the groups
+      track = { highlight = "Normal" }, -- see-through (below); this is the background the marks are drawn on
       unit = "screenline", -- thumb and marks follow wrapped lines and closed folds (profiles inherit it)
       overlap = {
         -- 0.12 has no 'wrapcolumn', so the default reservation leaves wrapped text under the bar. This pads the wrap
         -- points instead (experimental). Unwrapped windows, and a Neovim with 'wrapcolumn', behave as with `true`.
         reserve = "virtual_text",
-        -- The empty cells show the window below unchanged; mark glyphs keep their colours (blend 1 rounds to none
-        -- for text) and the thumb groups set blend = 0, so they stay solid.
-        show_through = 1,
+        -- The window shows through the track and the empty cells unchanged, so the cursorline and full-width
+        -- backgrounds (render-markdown code blocks) run to the edge. The thumb and mark groups set their own blend,
+        -- so they stay solid.
+        show_through = 100,
       },
       hide_if_all_visible = true, -- nothing at all when the whole buffer fits in the window
       profiles = {
-        -- gvim's two solid thumb columns and no marks, without its track (as above)
-        { match = { filetypes = { "markdown" } }, layout = { columns = { { "thumb" }, { "thumb" } } } },
+        { match = { filetypes = { "markdown" } }, preset = "gvim" }, -- two solid thumb columns over a track, no marks
       },
     },
     minimap = {
       enabled = true,
       show = false, -- hidden until <leader>tM
-      visibility = "active", -- only in the current window
+      -- `visibility` keeps its default, "all": "active" hid the minimap whenever focus left its window (the file tree,
+      -- or the scrollbar during a drag). Every split shows its own minimap while it is on.
       preset = "overview", -- the whole buffer fitted into the float; click or drag it to move
       width = 15, -- cells (the preset's is 10); each covers 8 source columns, so the map reaches the colorcolumn (120)
+      -- See-through background: 30% of the text underneath shows through the empty cells (0 = opaque, 100 = fully
+      -- see-through); the dots stay solid. The viewport band (ScrollbarMinimapViewport, in lua/config/autocmds.lua)
+      -- blends the same 30%, so it reads as a light cursorline tint over that text.
+      background_blend = 30,
     },
   },
   config = function(_, opts)

@@ -12,6 +12,22 @@ vim.g.lazyvim_picker = "snacks"
 -- imports LazyVim's neo-tree extra and skips the snacks explorer (and its <leader>e/E/fe/fE keys),
 -- instead of disabling the auto-imported extra and hand-copying the neo-tree spec
 vim.g.lazyvim_explorer = "neo-tree"
+-- No format on save unless asked for: <leader>uf turns it on everywhere, <leader>uF for the current buffer.
+-- <leader>cf formats on demand either way.
+vim.g.autoformat = false
+
+-- Compose files: Neovim 0.12 detects them as plain `yaml`, and the compose language server (docker_language_server
+-- in lua/plugins/nvim-lspconfig.lua) only attaches to `yaml.docker-compose`. yamlls, prettier (conform falls back to
+-- the `yaml` part), treesitter and copilot.lua (yaml = off) still treat them as yaml. Patterns are implicitly
+-- anchored to the file name: compose.yaml, compose.override.yml, docker-compose.yml, docker-compose.e2e.yaml.
+vim.filetype.add({
+  pattern = {
+    ["compose%.ya?ml"] = "yaml.docker-compose",
+    ["compose%.[%w_-]+%.ya?ml"] = "yaml.docker-compose",
+    ["docker%-compose%.ya?ml"] = "yaml.docker-compose",
+    ["docker%-compose%.[%w_-]+%.ya?ml"] = "yaml.docker-compose",
+  },
+})
 
 function _G.Statusline_path()
   local bt = vim.bo.buftype

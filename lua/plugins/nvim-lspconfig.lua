@@ -2,15 +2,36 @@ return {
   "neovim/nvim-lspconfig",
   opts = {
     servers = {
-      -- Postgres: mason installs `postgres-language-server`; the config has workspace_required = true and
-      -- root marker `postgres-language-server.jsonc`, so it only attaches in repos containing that file.
-      -- (Replaces vim.lsp.enable("postgres_lsp") in options.lua, which ran before lazy.nvim and logged
-      -- "not executable" on every SQL buffer because the binary was never installed.)
-      postgres_lsp = {},
-      -- Docker: keep LazyVim's dockerls + docker_compose_language_service; Mason auto-enabled a third
-      -- server on the same filetypes. (Alternative: keep this one, disable docker_compose_language_service,
-      -- and set init_options.dockerfileExperimental.removeOverlappingIssues = true.)
-      docker_language_server = { enabled = false },
+      -- Postgres (postgres-language-server): every .sql buffer gets Postgres syntax errors and its migration lint
+      -- (lock timeouts, statements after ACCESS EXCLUSIVE, non-concurrent indexes, column type changes, dropped
+      -- columns/tables, ...) as you type. lspconfig only starts it in a workspace with a
+      -- postgres-language-server.jsonc; without one it now runs with pgls-fallback.jsonc (repo root), which keeps the
+      -- database connection off (the built-in default connects to postgres:postgres@127.0.0.1:5432). A project that
+      -- adds its own config with a database also gets completion, hover and type checking.
+      postgres_lsp = {
+        workspace_required = false,
+        root_markers = { "postgres-language-server.jsonc", ".git" },
+        cmd = function(dispatchers, config)
+          local cmd = { "postgres-language-server", "lsp-proxy" }
+          local root = config.root_dir
+          if not (root and vim.uv.fs_stat(root .. "/postgres-language-server.jsonc")) then
+            cmd[#cmd + 1] = "--config-path=" .. vim.fn.stdpath("config") .. "/pgls-fallback.jsonc"
+          end
+          return vim.lsp.rpc.start(cmd, dispatchers, { cwd = root })
+        end,
+      },
+      -- Docker: dockerls (completion, hover) + hadolint (lint.lua) + dockerfmt (conform.lua) on Dockerfiles, and
+      -- Docker's own docker-language-server on Compose files only (rename, go-to-definition, outline, hover, inlay
+      -- hints, formatting), replacing Microsoft's compose service from lang.docker. It stays off Dockerfiles: there it
+      -- hovers images through Docker Scout (network) and repeats hadolint. Compose buffers are yaml.docker-compose
+      -- (lua/config/options.lua); before that, neither compose server ever attached.
+      docker_language_server = {
+        filetypes = { "yaml.docker-compose" },
+        init_options = { telemetry = "off" }, -- upstream default sends usage and crash reports to Docker
+      },
+      docker_compose_language_service = { enabled = false },
+      -- helm-ls logs every INFO event to stderr, which Neovim records as [ERROR] in lsp.log (2,949 lines in ten weeks)
+      helm_ls = { settings = { ["helm-ls"] = { logLevel = "warn" } } },
       -- text/tex/org grammar server: needs a JRE that is not installed; tracebacks on every .txt buffer.
       textlsp = { enabled = false },
       -- emmet abbreviations were diluting vtsls items in TSX; keep it to markup/CSS.
@@ -36,6 +57,27 @@ return {
         },
       },
       tailwindcss = {
+        -- lspconfig falls back to the git root (Tailwind v4 needs no config file), so the server attached to every
+        -- TS/JS/HTML/CSS buffer in any repo, and in a monorepo the files outside the Tailwind package started a second
+        -- instance over the whole tree. Every Tailwind project here lists tailwindcss or @tailwindcss/* in its
+        -- package.json, which this still finds: lspconfig's markers minus `.git`.
+        root_dir = function(bufnr, on_dir)
+          local fname = vim.api.nvim_buf_get_name(bufnr)
+          local markers = require("lspconfig.util").insert_package_json({
+            "tailwind.config.js",
+            "tailwind.config.cjs",
+            "tailwind.config.mjs",
+            "tailwind.config.ts",
+            "postcss.config.js",
+            "postcss.config.cjs",
+            "postcss.config.mjs",
+            "postcss.config.ts",
+          }, "tailwindcss", fname)
+          local found = vim.fs.find(markers, { path = fname, upward = true })[1]
+          if found then
+            on_dir(vim.fs.dirname(found))
+          end
+        end,
         settings = {
           tailwindCSS = {
             -- completion/hover/lint inside cn()/clsx()/cva() calls, not only in class="..."

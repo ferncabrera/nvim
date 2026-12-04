@@ -217,19 +217,40 @@ local function custom_hl()
   vim.api.nvim_set_hl(0, "FlashCurrent", { fg = "#f2ecbc", bg = "#e98a00" })
   vim.api.nvim_set_hl(0, "FlashPromptIcon", { fg = "#b35b79" })
 
-  -- nvim-scrollbar (lua/plugins/scrollbar.lua), coloured as v1 was: no track (the window shows through around the
-  -- thumb), and the thumb in the cursorline colour (kanagawa's CursorLine, which v1 read through CursorColumn).
-  -- blend = 0 keeps the thumb solid under the bar's show_through. The marks keep their own colours on top, and the
-  -- markdown bar shares these groups.
+  -- nvim-scrollbar (lua/plugins/scrollbar.lua), coloured as v1 was: the track is see-through (show_through = 100), so
+  -- the window shows through around the thumb, and the thumb takes the cursorline colour (kanagawa's CursorLine, which
+  -- v1 read through CursorColumn). blend = 0 keeps the thumb solid; the markdown bar shares these groups.
   vim.api.nvim_set_hl(0, "ScrollbarThumb", { bg = t.ui.bg_p2, blend = 0 })
   -- while dragging: the cursorline a step towards the text colour (the plugin's default, PmenuSel, is bg_p2 too)
   local pressed = require("kanagawa.lib.color")(t.ui.bg_p2):blend(t.ui.fg, 0.2):to_hex()
   vim.api.nvim_set_hl(0, "ScrollbarThumbPressed", { bg = pressed, blend = 0 })
+  -- A mark takes the blend of the layer below it, so on the see-through track its glyph would fade halfway into the
+  -- text colour. Each mark type keeps the colour of its plugin default (the cursor dot uses Comment: subtler than
+  -- Normal on a minimal UI) at blend 0.
+  for mark, source in pairs({
+    Cursor = "Comment",
+    Mark = "Special",
+    Search = "Search",
+    Error = "DiagnosticVirtualTextError",
+    Warn = "DiagnosticVirtualTextWarn",
+    Info = "DiagnosticVirtualTextInfo",
+    Hint = "DiagnosticVirtualTextHint",
+    GitAdd = "GitSignsAdd",
+    GitChange = "GitSignsChange",
+    GitDelete = "GitSignsDelete",
+  }) do
+    local fg = vim.api.nvim_get_hl(0, { name = source, link = false }).fg or t.ui.fg
+    vim.api.nvim_set_hl(0, "Scrollbar" .. mark, { fg = fg, blend = 0 })
+  end
   -- The plugin merges these into its mark-over-thumb and markdown groups on setup and on its own ColorScheme
   -- autocmd; redo that in case its autocmd ran before this one.
   if package.loaded["scrollbar.highlights"] then
     pcall(require("scrollbar.highlights").set_highlights)
   end
+  -- Minimap viewport band (the rows of the lines on screen): the cursorline colour, like the scrollbar thumb, rather
+  -- than the plugin's default (Visual, blue). The explicit blend matches the minimap's see-through background
+  -- (`background_blend` in lua/plugins/scrollbar.lua), so the band is a light tint and the text shows through it too.
+  vim.api.nvim_set_hl(0, "ScrollbarMinimapViewport", { bg = t.ui.bg_p2, blend = 30 })
 end
 
 vim.api.nvim_create_autocmd("ColorScheme", {
