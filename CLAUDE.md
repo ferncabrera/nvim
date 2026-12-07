@@ -9,6 +9,9 @@ Personal LazyVim 16 config on Neovim 0.12, macOS + Ghostty + tmux. `review.md` i
   drops `opts` (this bit `dial.lua` and `flash.lua` before).
 - Enable extras in `lazyvim.json` (`:LazyExtras`) instead of copying an extra's spec into `lua/plugins/`.
   Override only what differs (see `neo-tree.lua`, `dial.lua`).
+- Prefer what LazyVim and lspconfig already do: change servers through documented options (`settings`,
+  `filetypes`, `init_options`) and keep their root detection. Write a `root_dir`/`cmd` function only when nothing
+  native covers it (postgres_lsp's fallback config is the one case).
 - `lua/config/options.lua` runs before lazy.nvim: no `require` of plugins, no `vim.lsp.enable()` there.
   LSP servers go in `lua/plugins/nvim-lspconfig.lua` `opts.servers` (Mason installs them).
 - Formatters go in `lua/plugins/conform.lua` `opts.formatters_by_ft`: conform never runs a Mason-installed tool
@@ -41,6 +44,8 @@ Personal LazyVim 16 config on Neovim 0.12, macOS + Ghostty + tmux. `review.md` i
 - blink: `<Tab>` = `select_and_accept` (super-tab preset), `<A-1..0>` accept by index, borderless menu,
   heavy source list gated by filetype/context rather than removed.
 - Explorers: neo-tree (`<leader>fe`) and oil (`-`, owns `nvim <dir>`); `<leader>e` belongs to ecolog.
+- Overlapping diagnostics are accepted (hadolint + dockerls on Dockerfiles, actionlint + zizmor on workflows);
+  do not add logic to suppress them.
 - `<leader>t` is the personal group: Claude (`ta/tA`), diagnostics (`tq/tQ`), git/diff (`tb`, `td`,
   diffview `tv/tV/th/tH`), paths (`tc/tf/tp/to/t.`), substitute (`ts/tS`), db (`tD`), toggles
   (`tg/ti/tm/tt`, `tB` scrollbar, `tM` minimap, `tu` undotree). Every custom key gets a `desc` where it is

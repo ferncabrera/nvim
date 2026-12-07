@@ -1,29 +1,13 @@
--- lang.typescript's js-debug "Launch file" config runs `ts-node` unless `tsx` is on PATH; neither is installed
--- globally, so launching a .ts file failed. Pick the runtime at launch: a project's own tsx, then a global one, then
--- node, which runs .ts itself since 23.6 (the flag adds enums and the other syntax type stripping rejects).
-local function ts_runtime()
-  for dir in vim.fs.parents(vim.api.nvim_buf_get_name(0)) do
-    local tsx = dir .. "/node_modules/.bin/tsx"
-    if vim.fn.executable(tsx) == 1 then
-      return tsx
-    end
-  end
-  return vim.fn.executable("tsx") == 1 and "tsx" or "node"
-end
-
+-- TypeScript "Launch file" (lang.typescript): LazyVim runs .ts files with tsx when it is on PATH, otherwise with
+-- ts-node, which is not installed. Node 24 runs TypeScript itself (type stripping), so fall back to node instead.
+-- Files that use enums or namespaces need tsx (`npm install -g tsx`), which LazyVim then picks up by itself.
 return {
   "mfussenegger/nvim-dap",
   optional = true,
   opts = function()
-    local dap = require("dap")
-    for _, ft in ipairs({ "typescript", "typescriptreact" }) do
-      for _, cfg in ipairs(dap.configurations[ft] or {}) do
-        if cfg.runtimeExecutable == "ts-node" or cfg.runtimeExecutable == "tsx" then
-          cfg.runtimeExecutable = ts_runtime -- nvim-dap evaluates function values when the session starts
-          cfg.runtimeArgs = function()
-            return ts_runtime() == "node" and { "--experimental-transform-types" } or nil
-          end
-        end
+    for _, config in ipairs(require("dap").configurations.typescript or {}) do
+      if config.runtimeExecutable == "ts-node" then
+        config.runtimeExecutable = "node"
       end
     end
   end,

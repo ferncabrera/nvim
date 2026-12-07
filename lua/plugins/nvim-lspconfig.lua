@@ -32,6 +32,12 @@ return {
       docker_compose_language_service = { enabled = false },
       -- helm-ls logs every INFO event to stderr, which Neovim records as [ERROR] in lsp.log (2,949 lines in ten weeks)
       helm_ls = { settings = { ["helm-ls"] = { logLevel = "warn" } } },
+      -- GitHub Actions security audit (template injection, excessive permissions, unpinned actions, ...). lspconfig
+      -- attaches it only to workflow, composite action and dependabot files; actionlint (lint.lua) checks the syntax.
+      -- Only its offline audits run unless a GitHub token (GH_TOKEN / GITHUB_TOKEN) is set in the environment.
+      zizmor = {},
+      -- HTML tag/attribute completion and hover, plus CSS/JS inside <style>/<script>. prettier still formats (conform).
+      html = {},
       -- text/tex/org grammar server: needs a JRE that is not installed; tracebacks on every .txt buffer.
       textlsp = { enabled = false },
       -- emmet abbreviations were diluting vtsls items in TSX; keep it to markup/CSS.
@@ -56,28 +62,9 @@ return {
           -- javascript.* is copied from typescript.* by LazyVim's vtsls extra
         },
       },
+      -- lspconfig's root detection is kept: for Tailwind v4 (no config file) it falls back to the git root, so
+      -- the server also attaches in repos and monorepo packages without Tailwind. Accepted over a custom root_dir.
       tailwindcss = {
-        -- lspconfig falls back to the git root (Tailwind v4 needs no config file), so the server attached to every
-        -- TS/JS/HTML/CSS buffer in any repo, and in a monorepo the files outside the Tailwind package started a second
-        -- instance over the whole tree. Every Tailwind project here lists tailwindcss or @tailwindcss/* in its
-        -- package.json, which this still finds: lspconfig's markers minus `.git`.
-        root_dir = function(bufnr, on_dir)
-          local fname = vim.api.nvim_buf_get_name(bufnr)
-          local markers = require("lspconfig.util").insert_package_json({
-            "tailwind.config.js",
-            "tailwind.config.cjs",
-            "tailwind.config.mjs",
-            "tailwind.config.ts",
-            "postcss.config.js",
-            "postcss.config.cjs",
-            "postcss.config.mjs",
-            "postcss.config.ts",
-          }, "tailwindcss", fname)
-          local found = vim.fs.find(markers, { path = fname, upward = true })[1]
-          if found then
-            on_dir(vim.fs.dirname(found))
-          end
-        end,
         settings = {
           tailwindCSS = {
             -- completion/hover/lint inside cn()/clsx()/cva() calls, not only in class="..."
