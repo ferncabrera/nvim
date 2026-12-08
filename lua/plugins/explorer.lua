@@ -48,7 +48,7 @@ return {
           include = { "/.claude", "/settings.local.json", "/.github", "/.env", "/.env.*", "/.mcp.json" },
           exclude = { ".DS_Store" },
           icons = {
-            tree = { vertical = "│ ", middle = "│ ", last = "└ " }, -- neo-tree's guides instead of ├╴/└╴
+            -- tree = { vertical = "│ ", middle = "│ ", last = "└ " }, -- neo-tree's guides instead of ├╴/└╴
             git = { -- neo-tree's symbols (staged from LazyVim's neo-tree extra); snacks shows one per file
               staged = "\u{F0C52}",
               added = "\u{271A}",
