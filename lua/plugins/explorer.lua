@@ -47,6 +47,19 @@ return {
           -- applies while searching.
           include = { "/.claude", "/settings.local.json", "/.github", "/.env", "/.env.*", "/.mcp.json" },
           exclude = { ".DS_Store" },
+          icons = {
+            tree = { vertical = "│ ", middle = "│ ", last = "└ " }, -- neo-tree's guides instead of ├╴/└╴
+            git = { -- neo-tree's symbols (staged from LazyVim's neo-tree extra); snacks shows one per file
+              staged = "\u{F0C52}",
+              added = "\u{271A}",
+              deleted = "\u{2716}",
+              modified = "\u{F444}",
+              renamed = "\u{F0055}",
+              untracked = "\u{F128}",
+              ignored = "\u{F474}",
+              unmerged = "\u{E727}",
+            },
+          },
           actions = {
             flash_jump = function(picker)
               flash(picker, false)

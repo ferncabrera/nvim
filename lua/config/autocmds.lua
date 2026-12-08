@@ -216,6 +216,17 @@ local function custom_hl()
   vim.api.nvim_set_hl(0, "FlashLabel", { fg = "#f2ecbc", bg = "#b35b79" })
   vim.api.nvim_set_hl(0, "FlashCurrent", { fg = "#f2ecbc", bg = "#e98a00" })
   vim.api.nvim_set_hl(0, "FlashPromptIcon", { fg = "#b35b79" })
+  -- snacks git status (explorer and every other picker): neo-tree's colours, from kanagawa's NeoTreeGit* groups.
+  -- Snacks' defaults showed modified files in the warning colour and greyed out untracked ones.
+  for status, fg in pairs({
+    Modified = t.vcs.changed,
+    Untracked = t.vcs.changed,
+    Added = t.vcs.added,
+    Staged = t.vcs.added,
+    Deleted = t.vcs.removed,
+  }) do
+    vim.api.nvim_set_hl(0, "SnacksPickerGitStatus" .. status, { fg = fg })
+  end
 
   -- nvim-scrollbar (lua/plugins/scrollbar.lua), coloured as v1 was: the track is see-through (show_through = 100), so
   -- the window shows through around the thumb, and the thumb takes the cursorline colour (kanagawa's CursorLine, which
