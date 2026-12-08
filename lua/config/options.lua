@@ -9,9 +9,9 @@ vim.opt.breakindent = true -- Maintain indentation on wrapped lines
 
 -- vim.g.lazyvim_picker = "fzf"
 vim.g.lazyvim_picker = "snacks"
--- imports LazyVim's neo-tree extra and skips the snacks explorer (and its <leader>e/E/fe/fE keys),
--- instead of disabling the auto-imported extra and hand-copying the neo-tree spec
-vim.g.lazyvim_explorer = "neo-tree"
+-- LazyVim's default for install_version 8, set so the choice is visible: imports the editor.snacks_explorer extra
+-- (<leader>fe / <leader>fE); lua/plugins/explorer.lua makes it look and behave like the neo-tree it replaced
+vim.g.lazyvim_explorer = "snacks"
 -- No format on save unless asked for: <leader>uf turns it on everywhere, <leader>uF for the current buffer.
 -- <leader>cf formats on demand either way.
 vim.g.autoformat = false

@@ -7,8 +7,8 @@
 -- overview minimap (hidden until asked for).
 
 -- Floats are never sources (that needs `scrollbar.floats`), so pickers, previews, incline, blink, noice and notify
--- get no bar. These lists add to the plugin defaults for normal windows: `nofile` covers neo-tree, Trouble, the
--- dashboard and DBUI; `acwrite` is oil; the filetypes catch the rest.
+-- get no bar. These lists add to the plugin defaults for normal windows: `nofile` covers Trouble, the dashboard,
+-- DBUI and the snacks explorer's sidebar split; `acwrite` is oil; the filetypes catch the rest.
 local excluded_buftypes = { "nofile", "prompt", "quickfix", "help", "acwrite" } -- "terminal" is a default
 local excluded_filetypes = {
   "checkhealth",
@@ -26,7 +26,6 @@ local excluded_filetypes = {
   "gitsigns-blame",
   "grug-far",
   "help",
-  "neo-tree",
   "octo",
   "oil",
   "qf",

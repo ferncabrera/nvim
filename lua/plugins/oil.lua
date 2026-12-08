@@ -8,16 +8,9 @@ return {
       {
         "-",
         function()
-          local neotree_win = nil
-          for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-            local buf = vim.api.nvim_win_get_buf(win)
-            if vim.bo[buf].filetype == "neo-tree" then
-              neotree_win = win
-              break
-            end
-          end
-          if neotree_win then
-            vim.cmd("Neotree close")
+          -- close this tab's snacks explorer first; from its list, focus goes back to the editor window for oil
+          for _, picker in ipairs(Snacks.picker.get({ source = "explorer" })) do
+            picker:close()
           end
           vim.cmd("Oil")
         end,

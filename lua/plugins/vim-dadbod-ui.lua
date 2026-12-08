@@ -5,13 +5,10 @@ return {
     {
       "<leader>D",
       function()
-        -- If DBUI is not visible yet, close neo-tree first so the two side panels do not stack
+        -- If DBUI is not visible yet, close the snacks explorer first so the two side panels do not stack
         if vim.fn.bufwinnr("dbui") == -1 then
-          for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-            if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "neo-tree" then
-              vim.cmd("Neotree close")
-              break
-            end
+          for _, picker in ipairs(Snacks.picker.get({ source = "explorer" })) do
+            picker:close()
           end
         end
         vim.cmd("DBUIToggle")

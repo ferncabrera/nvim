@@ -1,4 +1,5 @@
--- snacks: picker/zen/dashboard overrides (the explorer is neo-tree via vim.g.lazyvim_explorer)
+-- snacks: picker/zen/dashboard overrides (the explorer's are in explorer.lua). The input keys below also apply in
+-- the explorer's search box.
 return {
   "folke/snacks.nvim",
   opts = {
