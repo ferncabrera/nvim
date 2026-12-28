@@ -242,6 +242,9 @@ vim.keymap.set("n", "<leader>gw", function()
     layout = { preset = "select" },
     confirm = function(picker, item)
       picker:close()
+      if not item then -- <CR> with no match left in the list
+        return
+      end
       vim.cmd.tabnew()
       vim.cmd.tcd(vim.fn.fnameescape(item.path))
       Snacks.picker.files({ cwd = item.path })

@@ -1,6 +1,6 @@
 # Neovim config (LazyVim)
 
-Personal LazyVim 16 config on Neovim 0.12, macOS + Ghostty + tmux. `review.md` is the last full audit.
+Personal LazyVim 16 config on Neovim 0.13, macOS + Ghostty + tmux. `review.md` is the last full audit.
 
 ## Conventions
 
@@ -27,10 +27,16 @@ Personal LazyVim 16 config on Neovim 0.12, macOS + Ghostty + tmux. `review.md` i
   telemetry off); Dockerfiles use dockerls + hadolint + dockerfmt.
 - Rust: rust-analyzer comes from rustup (`rustup component add rust-analyzer rust-src`), not Mason; clippy on
   save (`lua/plugins/rust.lua`).
+- Lua: EmmyLua Analyzer (`vim.g.lazyvim_lua_lsp = "emmylua_ls"` in `options.lua`), not LuaLS. lazydev supplies the
+  Neovim and plugin types, so add no `.emmyrc.json` or `.luarc.json`. It is stricter than LuaLS; most of what it
+  reports here is loosely typed plugin APIs. stylua still formats.
 - `lua/config/autocmds.lua` owns the custom highlight groups (single `ColorScheme` handler driven by
   kanagawa's palette); do not hardcode colours per light/dark elsewhere. `'background'` is the theme switch
   (`dragon` dark / `lotus` light).
-- `lua/fern/` holds small shared helpers (`git.lua`, `scroll.lua` = no scrolling past EOF, `discipline.lua`).
+- `lua/fern/` holds small shared helpers (`git.lua`, `scroll.lua` = no scrolling past EOF, `winsep.lua` = tmux-style
+  active window border, `discipline.lua`).
+- Window separators copy tmux's pane borders, colours and active-pane rule included (`WinSeparator*` in
+  `kanagawa.lua`, `pane-*border-style` in `~/.config/tmux/tmux.conf`): change both together.
 - Run `stylua lua init.lua` (Mason's stylua, `stylua.toml`: 2 spaces, width 120) before committing.
 - No credentials in Lua. Env values come from ecolog (`<leader>e` group); secrets stay masked in completion.
 

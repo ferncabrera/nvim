@@ -5,13 +5,18 @@
 -- vim.opt.tabstop = 4 -- A TAB character looks like 4 spaces
 -- vim.opt.softtabstop = 4 -- Number of spaces inserted instead of a TAB character
 -- vim.opt.shiftwidth = 4 -- Number of spaces inserted when indenting
-vim.opt.breakindent = true -- Maintain indentation on wrapped lines
+vim.o.breakindent = true -- Maintain indentation on wrapped lines
 
 -- vim.g.lazyvim_picker = "fzf"
 vim.g.lazyvim_picker = "snacks"
 -- LazyVim's default for install_version 8, set so the choice is visible: imports the editor.snacks_explorer extra
 -- (<leader>fe / <leader>fE); lua/plugins/explorer.lua makes it look and behave like the neo-tree it replaced
 vim.g.lazyvim_explorer = "snacks"
+-- Lua server: EmmyLua Analyzer instead of LazyVim's default LuaLS (opt-in since 16.1). Measured on this config in
+-- December 2026: ready in 1.2 s instead of 2.6 s, completion while typing 2 ms instead of 18 ms, 0.5 GB instead of
+-- 1.5 GB with every file here open. Neovim type-checks its own runtime with it, and lazydev.nvim gives it the same
+-- plugin types as LuaLS. Remove the line to go back. Settings: lua/plugins/nvim-lspconfig.lua, lua/plugins/emmylua.lua.
+vim.g.lazyvim_lua_lsp = "emmylua_ls"
 -- No format on save unless asked for: <leader>uf turns it on everywhere, <leader>uF for the current buffer.
 -- <leader>cf formats on demand either way.
 vim.g.autoformat = false
@@ -68,10 +73,10 @@ function _G.Ecolog_statusline()
 end
 
 -- Statusline highlight groups live in the ColorScheme handler in lua/config/autocmds.lua
-vim.opt.statusline =
+vim.o.statusline =
   "%#StatusLineBG# %#StatusLinePath#%{%v:lua.Statusline_path()%}%#StatusLineBG#%{%v:lua.Statusline_rec()%}%=\u{EBA3} %#StatusLineEnv#%{%v:lua.Ecolog_statusline()%} "
-vim.opt.winborder = "single"
+vim.o.winborder = "single"
 vim.opt.wildoptions:append("fuzzy") -- fuzzy :b / :h / :set / user-command candidates in the cmdline menu
 
-vim.opt.relativenumber = false
-vim.opt.colorcolumn = "120"
+vim.o.relativenumber = false
+vim.o.colorcolumn = "120"

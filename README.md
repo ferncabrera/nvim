@@ -1,6 +1,6 @@
 # nvim
 
-Personal [LazyVim](https://github.com/LazyVim/LazyVim) config for Neovim 0.12 on macOS (Ghostty + tmux),
+Personal [LazyVim](https://github.com/LazyVim/LazyVim) config for Neovim 0.13 on macOS (Ghostty + tmux),
 tuned for TypeScript/Go/Python/Rust work alongside Claude Code.
 
 - `lua/config/` — options, keymaps (`<leader>t` is the personal group), autocmds (single highlight

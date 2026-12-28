@@ -2,6 +2,10 @@ return {
   "neovim/nvim-lspconfig",
   opts = {
     servers = {
+      -- Lua (vim.g.lazyvim_lua_lsp in lua/config/options.lua): LazyVim's settings, minus one rule that misfires here.
+      -- EmmyLua types `vim.g.x` from its first assignment, so it calls every `if vim.g.x then` toggle "always falsy".
+      -- Neovim turns the same rule off for its own runtime.
+      emmylua_ls = { settings = { emmylua = { diagnostics = { disable = { "unnecessary-if" } } } } },
       -- Postgres (postgres-language-server): every .sql buffer gets Postgres syntax errors and its migration lint
       -- (lock timeouts, statements after ACCESS EXCLUSIVE, non-concurrent indexes, column type changes, dropped
       -- columns/tables, ...) as you type. lspconfig only starts it in a workspace with a

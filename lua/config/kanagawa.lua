@@ -30,7 +30,7 @@ kanagawa.setup({
   },
 
   overrides = function(colors)
-    local theme = colors.theme
+    local theme = colors.theme --[[@as ThemeColors]] -- upstream types it as a flat colour table
     -- vim.g.kanagawa_bg/fg/variant (used by incline + the statusline) are set by the ColorScheme
     -- handler in lua/config/autocmds.lua, so they also follow light/dark switches
 
@@ -44,7 +44,10 @@ kanagawa.setup({
       DiagnosticVirtualTextWarn = makeDiagnosticColor(theme.diag.warning),
       DiagnosticVirtualTextError = makeDiagnosticColor(theme.diag.error),
 
-      WinSeparator = { fg = theme.ui.border, bg = theme.ui.bg },
+      -- the same two colours as tmux's pane borders: pane-border-style (`brightblack`, which Ghostty's kanagawa themes
+      -- take from this same list) and pane-active-border-style, put around the current window by lua/fern/winsep.lua
+      WinSeparator = { fg = theme.term[9], bg = theme.ui.bg },
+      WinSeparatorActive = { fg = colors.palette.lotusPink, bg = theme.ui.bg },
 
       Pmenu = { fg = theme.ui.shade0, bg = theme.ui.bg_p1 }, -- add `blend = vim.o.pumblend` to enable transparency
       PmenuSel = { fg = "NONE", bg = theme.ui.bg_p2 },

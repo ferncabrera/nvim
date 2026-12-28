@@ -75,7 +75,7 @@ vim.api.nvim_create_autocmd("FileType", {
 
 -- nvim 0.12 on-type formatting (textDocument/onTypeFormatting): vtsls triggers on `;`, `}` and newline,
 -- rust-analyzer on `=`, `.`, `>`, `{`. Whitespace/semicolons snap into place while typing; prettier on
--- save stays the source of truth. lua_ls is left out (EmmyLuaCodeStyle disagrees with stylua).
+-- save stays the source of truth. Lua is left to stylua (emmylua_ls has no on-type formatting).
 -- `:lua vim.lsp.on_type_formatting.enable(false)` turns it off; `:checkhealth vim.lsp` shows attachment.
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("fern_lsp_012", { clear = true }),
@@ -168,6 +168,9 @@ vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile" }, {
 
 -- Never show `~` filler below the true end of a file (see lua/fern/scroll.lua); <leader>uo toggles it
 require("fern.scroll").enable()
+
+-- the current window's separators in tmux's active pane colour, half of one when there are two windows, like tmux
+require("fern.winsep").enable()
 
 -- grug-far: toggle hidden/ignored files from inside the search buffer
 vim.api.nvim_create_autocmd("FileType", {
